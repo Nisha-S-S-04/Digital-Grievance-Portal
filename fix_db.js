@@ -1,9 +1,14 @@
-const sqlite3 = require('sqlite3').verbose();
-const db = new sqlite3.Database('grievances.db');
+const db = require('./database');
 
-db.serialize(() => {
-    db.run("DROP TABLE IF EXISTS students", (err) => {
-        if(err) console.error(err);
-        else console.log("Dropped old students table.");
-    });
-});
+async function fixDatabase() {
+    try {
+        await db.query("DROP TABLE IF EXISTS students");
+        console.log("Dropped old students table.");
+        process.exit(0);
+    } catch (err) {
+        console.error(err);
+        process.exit(1);
+    }
+}
+
+fixDatabase();

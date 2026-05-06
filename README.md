@@ -103,7 +103,7 @@ Digital-grievance-Redressal-CMS
 
 ### Database
 
-* SQLite
+* PostgreSQL
 
 ### Tools
 
@@ -134,7 +134,41 @@ Digital-grievance-Redressal-CMS
 
 ---
 
-## 👩‍💻 Author
+## � Deployment on Render
+
+### Prerequisites
+
+1. **Render Account**: Sign up at [render.com](https://render.com)
+2. **PostgreSQL Database**: Create a PostgreSQL database on Render or use a cloud provider
+
+### Environment Variables
+
+Set the following environment variables in your Render service:
+
+```
+DATABASE_URL=postgresql://username:password@host:port/database
+NODE_ENV=production
+PORT=10000
+```
+
+### Deployment Steps
+
+1. **Connect Repository**: Link your GitHub repository to Render
+2. **Configure Service**:
+   - Runtime: Node.js
+   - Build Command: `npm install`
+   - Start Command: `npm start`
+3. **Add Environment Variables**: Set `DATABASE_URL` and other required variables
+4. **Deploy**: Render will automatically build and deploy your application
+
+### Database Setup
+
+1. Create a PostgreSQL database on Render
+2. Copy the connection string from Render dashboard
+3. Set it as `DATABASE_URL` environment variable
+4. The application will automatically create tables on first run
+
+---
 
 **Lakshmi R**
 

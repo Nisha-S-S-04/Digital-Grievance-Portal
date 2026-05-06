@@ -1,8 +1,23 @@
 const fs = require('fs');
-const sqlite3 = require('sqlite3').verbose();
-const db = new sqlite3.Database('grievances.db');
+const db = require('./database');
 
-db.all("SELECT sql FROM sqlite_master WHERE name='students'", (err, rows) => {
-    fs.writeFileSync('schema2.json', JSON.stringify(rows, null, 2));
-    console.log("Wrote schema2.json");
-});
+async function inspectSchema() {
+    try {
+        // Get table information from PostgreSQL
+        const result = await db.query(`
+            SELECT table_name, column_name, data_type, is_nullable
+            FROM information_schema.columns
+            WHERE table_schema = 'public'
+            ORDER BY table_name, ordinal_position
+        `);
+
+        fs.writeFileSync('schema2.json', JSON.stringify(result.rows, null, 2));
+        console.log("Wrote schema2.json");
+        process.exit(0);
+    } catch (err) {
+        console.error('Error inspecting schema:', err);
+        process.exit(1);
+    }
+}
+
+inspectSchema();

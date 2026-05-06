@@ -1,14 +1,4 @@
-const sqlite3 = require('sqlite3').verbose();
-const path = require('path');
-const crypto = require('crypto');
-
-const dbPath = path.resolve(__dirname, 'grievances.db');
-const db = new sqlite3.Database(dbPath, (err) => {
-    if (err) {
-        console.error('Error opening database', err.message);
-        process.exit(1);
-    }
-});
+const db = require('./database');
 
 const generateId = () => 'GRV-' + Math.floor(1000 + Math.random() * 9000);
 
@@ -106,28 +96,27 @@ for (let i = 1; i <= 30; i++) {
     });
 }
 
-db.serialize(() => {
-    // 1. Delete existing data to start clean
-    db.run(`DELETE FROM complaints`, (err) => {
-        if(err) console.error("Error clearing table:", err);
-    });
+async function seedDatabase() {
+    try {
+        // 1. Delete existing data to start clean
+        await db.query(`DELETE FROM complaints`);
 
-    // 2. Insert 30 realistic Dummy constraints
-    const stmt = db.prepare(`
-        INSERT INTO complaints (id, name, email, studentId, category, department, priority, title, description, image, status, assignedDepartment, departmentResponse, createdAt) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    
-    complaints.forEach(c => {
-        stmt.run([c.id, c.name, c.email, c.studentId, c.category, c.department, c.priority, c.title, c.description, c.image, c.status, c.assignedDepartment, c.departmentResponse, c.createdAt]);
-    });
-    
-    stmt.finalize((err) => {
-        if (err) {
-            console.error('Error inserting dummy data:', err.message);
-        } else {
-            console.log('Successfully cleared database and inserted 30 realistic dummy complaints!');
+        // 2. Insert 30 realistic Dummy complaints
+        const sql = `
+            INSERT INTO complaints (id, name, email, studentId, category, department, priority, title, description, image, status, assignedDepartment, departmentResponse, createdAt)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+        `;
+
+        for (const c of complaints) {
+            await db.query(sql, [c.id, c.name, c.email, c.studentId, c.category, c.department, c.priority, c.title, c.description, c.image, c.status, c.assignedDepartment, c.departmentResponse, c.createdAt]);
         }
-        db.close();
-    });
-});
+
+        console.log('Successfully cleared database and inserted 30 realistic dummy complaints!');
+        process.exit(0);
+    } catch (err) {
+        console.error('Error seeding database:', err);
+        process.exit(1);
+    }
+}
+
+seedDatabase();
